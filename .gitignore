@@ -1,0 +1,75 @@
+# Build output
+target/
+*.class
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local environment and secrets - NEVER commit real values
+.env
+.env.local
+*.pem
+*.p12
+*.jks
+kubeconfig*
+
+# Logs
+*.log
+
+# Python media service
+services/media-processing-service/.venv/
+services/media-processing-service/models/
+services/media-processing-service/cache/
+services/media-processing-service/media-temp/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+
+# Credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Java build output
+**/target/
+
+# Python environments and caches
+**/.venv/
+**/venv/
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+
+# Downloaded AI models and caches
+**/models/
+**/cache/
+**/.cache/
+
+# Local runtime data
+**/logs/
+*.log
+**/uploads/
+**/tmp/
+**/temp/
+**/pgdata/
+*.dump
+*.zip
+
+# Frontend dependencies
+**/node_modules/
+**/dist/
+
+# Local editor / operating system files
+.idea/
+.DS_Store
+Thumbs.db

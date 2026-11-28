@@ -1,0 +1,29 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: flight-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: flight-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: passenger-messaging-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: passenger-messaging-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: staff-admin-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: staff-admin-service

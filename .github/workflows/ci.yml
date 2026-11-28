@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Make wrapper executable
+        run: chmod +x mvnw
+      # Unit/context tests only. Real PostgreSQL suites run in the dedicated
+      # integration job below (Maven Failsafe, *IT classes).
+      - name: Build and run unit tests
+        run: ./mvnw -B clean test
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: "**/target/surefire-reports/**"
+          if-no-files-found: ignore
+
+  integration-tests:
+    name: Integration tests (real PostgreSQL)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Make wrapper executable
+        run: chmod +x mvnw
+      # Fail fast and explicitly when the database dependency is missing,
+      # instead of silently skipping @EnabledIfDockerAvailable suites.
+      - name: Verify Docker daemon and PostgreSQL image
+        run: |
+          docker info
+          docker pull postgres:17-alpine
+      - name: Run integration tests
+        run: ./mvnw -B verify
+      - name: Ensure integration tests actually executed
+        run: |
+          reports=$(find services -path '*/failsafe-reports/TEST-*.xml' -print)
+          test -n "$reports"
+          echo "$reports"
+      - name: Upload integration test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failsafe-reports
+          path: "**/target/failsafe-reports/**"
+          if-no-files-found: ignore
+
+  media-python-tests:
+    name: Media service Python tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/media-processing-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install pinned test dependencies
+        run: pip install -r requirements-test.txt
+      - name: Run stubbed API/validation tests
+        run: python -m pytest -q
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/staff.css}">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Airport Assistant</p>
+        <h1>Staff dashboard</h1>
+        <p class="muted">Only airports granted to your staff membership are shown.</p>
+    </div>
+    <form th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit" class="button secondary">Sign out</button>
+    </form>
+</header>
+
+<main class="stack">
+    <section class="card" th:each="airport : ${airports}">
+        <div class="section-heading">
+            <div>
+                <h2>
+                    <span th:text="${airport.name}"></span>
+                    <span class="badge" th:text="${airport.iata}"></span>
+                </h2>
+                <p class="muted">
+                    Tenant <code th:text="${airport.tenantId}"></code>
+                    &middot; your role <strong th:text="${airport.role}"></strong>
+                </p>
+            </div>
+        </div>
+
+        <p th:if="${airport.unavailable}" class="error">
+            Flight data is temporarily unavailable. Try again shortly.
+        </p>
+        <p th:if="${!airport.unavailable and #lists.isEmpty(airport.flights)}" class="muted">
+            No stored flights for this airport yet.
+        </p>
+
+        <div class="table-wrap"
+             th:if="${!airport.unavailable and !#lists.isEmpty(airport.flights)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Flight</th>
+                    <th>Direction</th>
+                    <th>Route</th>
+                    <th>Status</th>
+                    <th>Terminal</th>
+                    <th>Gate</th>
+                    <th>Freshness</th>
+                    <th>Retrieved</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="flight : ${airport.flights}">
+                    <td th:text="${flight['scheduledDate']}"></td>
+                    <td class="flight-number" th:text="${flight['operatingFlightNumber']}"></td>
+                    <td th:text="${flight['direction']}"></td>
+                    <td>
+                        <span th:if="${flight['direction'] == 'DEPARTURE'}">
+                            to <span th:text="${flight['destinationIata'] ?: 'unknown'}"></span>
+                        </span>
+                        <span th:if="${flight['direction'] == 'ARRIVAL'}">
+                            from <span th:text="${flight['originIata'] ?: 'unknown'}"></span>
+                        </span>
+                    </td>
+                    <td th:text="${flight['status']}"></td>
+                    <td th:text="${flight['terminal'] ?: '—'}"></td>
+                    <td th:text="${flight['gate'] ?: '—'}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${flight['freshness'] == 'CURRENT'} ? ' good' : ' warn'"
+                              th:text="${flight['freshness']}"></span>
+                    </td>
+                    <td class="timestamp" th:text="${flight['retrievedAt']}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Production uses a managed PostgreSQL, not the dev StatefulSet. Edit the host
+# below (and per-service roles in DB_USERNAME) before applying this overlay.
+# Also extend the NetworkPolicy egress/ingress ipBlock for that host's CIDR:
+#   - to:
+#       - ipBlock: { cidr: <db-cidr> }
+#     ports: [{ protocol: TCP, port: 5432 }]
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flight-config
+data:
+  DB_URL: jdbc:postgresql://postgres.prod.internal:5432/cloudnova
+  DB_USERNAME: flight
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: passenger-config
+data:
+  DB_URL: jdbc:postgresql://postgres.prod.internal:5432/cloudnova
+  DB_USERNAME: passengers
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: staff-config
+data:
+  DB_URL: jdbc:postgresql://postgres.prod.internal:5432/cloudnova
+  DB_USERNAME: staff

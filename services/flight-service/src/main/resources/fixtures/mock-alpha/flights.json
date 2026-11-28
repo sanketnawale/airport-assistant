@@ -1,0 +1,60 @@
+{
+  "$comment": "mock-alpha: airport 'Alpha' feed. Local timestamps in the airport timezone (Europe/Amsterdam), separate fields per event, raw status codes of this source. Versioned fixture v1 - synthetic data only.",
+  "nextCursor": null,
+  "flights": [
+    {
+      "id": "AMS-KL1234-20261116",
+      "flightno": "KL 1234",
+      "airlineIata": "KL",
+      "airlineIcao": "KLM",
+      "dir": "DEPARTURE",
+      "dest": "BCN",
+      "destIcao": "LEBL",
+      "std": "2026-11-16T09:35:00",
+      "etd": "2026-11-16T09:41:00",
+      "atd": null,
+      "status": "SCH",
+      "terminal": "1",
+      "gate": "D12",
+      "checkin": "2A",
+      "updated": "2026-11-14T10:00:00Z"
+    },
+    {
+      "id": "AMS-KL1235-20261116",
+      "flightno": "KL1235",
+      "airlineIata": "KL",
+      "dir": "ARRIVAL",
+      "origin": "BCN",
+      "originIcao": "LEBL",
+      "sta": "2026-11-16T12:10:00",
+      "eta": "2026-11-16T12:14:00",
+      "ata": null,
+      "gatearrival": "2026-11-16T12:25:00",
+      "belt": "4",
+      "status": "ENR",
+      "terminal": "3",
+      "updated": "2026-11-14T10:05:00Z"
+    },
+    {
+      "id": "AMS-U24098-20261116",
+      "flightno": "U2 4098",
+      "airlineIata": "U2",
+      "dir": "DEPARTURE",
+      "dest": "MAN",
+      "destIcao": "EGCC",
+      "std": "2026-11-16T07:15:00",
+      "etd": null,
+      "atd": null,
+      "status": "ZZZ",
+      "updated": "2026-11-14T10:06:00Z"
+    },
+    {
+      "id": "AMS-BROKEN-1",
+      "flightno": "XX0001",
+      "dir": "DEPARTURE",
+      "std": "not-a-date",
+      "status": "SCH",
+      "updated": "2026-11-14T10:07:00Z"
+    }
+  ]
+}

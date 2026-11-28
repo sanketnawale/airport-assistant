@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff sign in</title>
+    <link rel="stylesheet" th:href="@{/css/staff.css}">
+</head>
+<body class="centered">
+<main class="card auth-card">
+    <p class="eyebrow">Airport Assistant</p>
+    <h1>Staff sign in</h1>
+    <p class="muted">Use the identity provider configured for your airport.</p>
+    <p th:if="${param.logout}" class="notice">You have been signed out.</p>
+    <p th:if="${param.error}" class="error">Sign-in failed. Please try again.</p>
+    <a th:if="${loginEnabled}" class="button" th:href="@{/oauth2/authorization/staff}">
+        Continue to sign in
+    </a>
+    <p th:unless="${loginEnabled}" class="error">
+        Staff single sign-on is not configured for this environment.
+    </p>
+</main>
+</body>
+</html>

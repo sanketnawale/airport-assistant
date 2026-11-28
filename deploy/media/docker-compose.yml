@@ -1,0 +1,40 @@
+services:
+  media-processing:
+    build:
+      context: ../../services/media-processing-service
+    image: cloudnova/media-processing:0.1.0
+    restart: unless-stopped
+    ports:
+      - "${MEDIA_BIND_ADDRESS:?set a private interface IP}:8090:8090"
+    environment:
+      MEDIA_TOKEN: "${MEDIA_TOKEN:?set MEDIA_TOKEN to the shared Java media token}"
+      MEDIA_LOAD_MODELS: "true"
+      MEDIA_WHISPER_MODEL: "small"
+      MEDIA_WHISPER_DEVICE: "cpu"
+      MEDIA_WHISPER_COMPUTE_TYPE: "int8"
+      MEDIA_MAX_UPLOAD_BYTES: "10000000"
+      MEDIA_MAX_AUDIO_SECONDS: "60"
+      MEDIA_MAX_IMAGE_PIXELS: "24000000"
+      MEDIA_MAX_IMAGE_DIMENSION: "6000"
+      MEDIA_PROCESSING_TIMEOUT_SECONDS: "90"
+    volumes:
+      - media-models:/models
+      - media-cache:/cache
+    mem_limit: 4g
+    cpus: "3.5"
+    pids_limit: 512
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health/live', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 240s
+      retries: 5
+
+volumes:
+  media-models:
+  media-cache:

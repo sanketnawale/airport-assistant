@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cloudnova
+resources:
+  - ../../base
+  - prod-pdb.yaml
+replicas:
+  - name: flight-service
+    count: 2
+  - name: passenger-messaging-service
+    count: 2
+  - name: staff-admin-service
+    count: 2
+patches:
+  - path: prod-resources-patch.yaml
+  # Managed PostgreSQL endpoint + per-service DB users. EDIT BEFORE APPLYING.
+  - path: prod-config-patch.yaml
+# Create the secret out-of-band in the cluster (never commit values):
+#   kubectl -n cloudnova create secret generic cloudnova-secrets \
+#     --from-literal=FLIGHT_DB_PASSWORD=... \
+#     --from-literal=PASSENGER_DB_PASSWORD=... \
+#     --from-literal=STAFF_DB_PASSWORD=... \
+#     --from-literal=INTERNAL_TOKEN=... \
+#     --from-literal=JWT_JWK_SET_URI=...

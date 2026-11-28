@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cloudnova
+resources:
+  - ../../base
+  - secrets.yaml
+  - postgres.yaml
+replicas:
+  - name: flight-service
+    count: 1
+  - name: passenger-messaging-service
+    count: 1
+  - name: staff-admin-service
+    count: 1
+patches:
+  # Dev only: enable the fake airport sources served by flight-service itself.
+  - path: flight-mocksource-patch.yaml
+  # Dev credentials are shared (single dev DB user) - see secrets.yaml.
+  - path: dev-db-user-patch.yaml

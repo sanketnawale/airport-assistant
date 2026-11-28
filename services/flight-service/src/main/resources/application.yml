@@ -1,0 +1,176 @@
+spring:
+  application:
+    name: flight-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/cloudnova}
+    username: ${DB_USERNAME:flight}
+    password: ${DB_PASSWORD:flight}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: flight
+  flyway:
+    schemas: flight
+    default-schema: flight
+    create-schemas: true
+    locations: classpath:db/migration
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 8080
+  shutdown: graceful
+  max-http-request-header-size: 8KB
+  forward-headers-strategy: native
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+app:
+  # Internal service identity token; MUST be provided per environment.
+  # Development placeholder only - never reuse in any shared environment.
+  internal-token: ${INTERNAL_TOKEN:}
+  tracking:
+    scheduler-ms: 5000
+    batch-size: 5
+    lease-seconds: 120
+    poll-interval-seconds: 60
+    minimum-poll-interval-seconds: 30
+    max-backoff-seconds: 900
+    jitter-seconds: 30
+    fresh-window-seconds: 300
+  relay:
+    # Set to the passenger-messaging-service internal endpoint to enable
+    # outbox delivery; empty keeps events pending (no data loss).
+    endpoint: ${RELAY_ENDPOINT:}
+    interval-ms: 10000
+  providers:
+    mock-alpha:
+      enabled: ${PROVIDER_MOCK_ALPHA_ENABLED:false}
+      type: configurable-json
+      tenant-id: ams-demo
+      base-url: ${MOCK_ALPHA_URL:http://localhost:8080/mock/alpha/v1}
+      timezone: Europe/Amsterdam
+      aliases:
+        airportIata: AMS
+        airportIcao: EHAM
+        providerFlightId: id
+        operatingFlightNumber: flightno
+        direction: dir
+        sourceStatus: status
+        sourceUpdatedAt: updated
+        terminal: terminal
+        gate: gate
+        checkInArea: checkin
+        baggageBelt: belt
+        destinationIata: dest
+        destinationIcao: destIcao
+        originIata: origin
+        originIcao: originIcao
+        "[event.OFFBLOCK.scheduled]": std
+        "[event.OFFBLOCK.estimated]": etd
+        "[event.OFFBLOCK.actual]": atd
+        "[event.LANDING.scheduled]": sta
+        "[event.LANDING.estimated]": eta
+        "[event.LANDING.actual]": ata
+        "[event.GATE_ARRIVAL.estimated]": gatearrival
+      statuses:
+        SCH: SCHEDULED
+        DEL: DELAYED
+        BRD: BOARDING
+        GCL: GATE_CLOSED
+        DEP: DEPARTED
+        ENR: EN_ROUTE
+        LND: LANDED
+        ARR: ARRIVED
+        CAN: CANCELLED
+        DIV: DIVERTED
+      departure-token: DEPARTURE
+      arrival-token: ARRIVAL
+      partial-updates: false
+      trusted-hosts:
+        - localhost
+    mock-bravo:
+      enabled: ${PROVIDER_MOCK_BRAVO_ENABLED:false}
+      type: configurable-json
+      tenant-id: rtm-demo
+      base-url: ${MOCK_BRAVO_URL:http://localhost:8080/mock/bravo/v1}
+      timezone: Europe/Amsterdam
+      aliases:
+        airportIata: RTM
+        airportIcao: EHRD
+        providerFlightId: ref
+        operatingFlightNumber: carrier.iata+num
+        operatingAirlineIata: carrier.iata
+        operatingAirlineIcao: carrier.icao
+        direction: movement
+        sourceStatus: st
+        sourceUpdatedAt: srcmod
+        terminal: trm
+        gate: pos
+        checkInArea: ckn
+        baggageBelt: belt
+        destinationIata: to.iata
+        destinationIcao: to.icao
+        originIata: from.iata
+        originIcao: from.icao
+        "[event.OFFBLOCK.scheduled]": sched_ms
+        "[event.OFFBLOCK.estimated]": est_ms
+        "[event.OFFBLOCK.actual]": act_ms
+        "[event.LANDING.scheduled]": sched_ms
+        "[event.LANDING.estimated]": est_ms
+        "[event.LANDING.actual]": act_ms
+        "[event.GATE_ARRIVAL.estimated]": gate_ms
+      statuses:
+        GEPLAND: SCHEDULED
+        INGESCHEEPD: BOARDING
+        VERTROKEN: DEPARTED
+        ONDERWEG: EN_ROUTE
+        GEHAD: LANDED
+        AANGEKOMEN: ARRIVED
+        GEANNULEERD: CANCELLED
+        AFGEWIJKT: DIVERTED
+      departure-token: DEP
+      arrival-token: ARR
+      partial-updates: false
+      trusted-hosts:
+        - localhost
+    schiphol:
+      # Public Flight API v4, OAuth 2.0 client credentials (verified 2026-11-16).
+      # Credentials come from environment variables; the values are never
+      # stored in configuration. Enabling without credentials fails startup.
+      enabled: ${PROVIDER_SCHIPHOL_ENABLED:false}
+      type: schiphol
+      tenant-id: ${SCHIPHOL_TENANT_ID:ams}
+      base-url: ${SCHIPHOL_BASE_URL:https://api.schiphol.nl/public/public-flights/v4}
+      token-url: ${SCHIPHOL_TOKEN_URL:https://api.auth.schiphol.nl/oauth/token}
+      audience: ${SCHIPHOL_AUDIENCE:https://api.schiphol.nl/public}
+      timezone: Europe/Amsterdam
+      trusted-hosts:
+        - api.schiphol.nl
+        - api.auth.schiphol.nl
+      credential-env-vars:
+        clientId: SCHIPHOL_CLIENT_ID
+        clientSecret: SCHIPHOL_CLIENT_SECRET

@@ -1,0 +1,96 @@
+spring:
+  application:
+    name: passenger-messaging-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/cloudnova}
+    username: ${DB_USERNAME:passengers}
+    password: ${DB_PASSWORD:passengers}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: passengers
+  flyway:
+    schemas: passengers
+    default-schema: passengers
+    create-schemas: true
+    locations: classpath:db/migration
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 8081
+  shutdown: graceful
+  max-http-request-header-size: 8KB
+  forward-headers-strategy: native
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+app:
+  # Internal service identity token; MUST be provided per environment.
+  internal-token: ${INTERNAL_TOKEN:}
+  # Base URL of the flight-service internal API (ClusterIP inside the cluster).
+  flight-service-base-url: ${FLIGHT_SERVICE_URL:http://localhost:8080}
+  telegram-token-env-var: TELEGRAM_BOT_TOKEN
+  jwt-audience: ${JWT_AUDIENCE:airport-assistant}
+  jwt-issuer: ${JWT_ISSUER_URI:}
+  jwt-jwk-set-uri: ${JWT_JWK_SET_URI:}
+  tenant-claim: airports
+  delivery:
+    worker-ms: 5000
+  telegram:
+    # Long polling is opt-in. Token itself is resolved from TELEGRAM_BOT_TOKEN.
+    enabled: ${TELEGRAM_ENABLED:false}
+    bot-key: ${TELEGRAM_BOT_KEY:cloudnova-airport-bot}
+    tenant-id: ${TELEGRAM_TENANT_ID:ams-demo}
+    provider-id: ${TELEGRAM_PROVIDER_ID:mock-alpha}
+    airport-iata: ${TELEGRAM_AIRPORT_IATA:AMS}
+    airport-name: ${TELEGRAM_AIRPORT_NAME:Amsterdam Airport Schiphol}
+    timezone: ${TELEGRAM_AIRPORT_TIMEZONE:Europe/Amsterdam}
+    simulated-label: ${TELEGRAM_SIMULATED_LABEL:}
+    api-base-url: ${TELEGRAM_API_BASE_URL:https://api.telegram.org}
+    poll-timeout-seconds: ${TELEGRAM_POLL_TIMEOUT_SECONDS:25}
+    poll-interval-ms: ${TELEGRAM_POLL_INTERVAL_MS:1000}
+    lease-seconds: ${TELEGRAM_LEASE_SECONDS:60}
+    delivery-max-attempts: ${TELEGRAM_DELIVERY_MAX_ATTEMPTS:8}
+  media:
+    # Off by default: enable only when the private Python processing service is
+    # reachable. Text commands and flight alerts never depend on it.
+    enabled: ${MEDIA_ENABLED:false}
+    processing-service-url: ${MEDIA_PROCESSING_URL:http://localhost:8090}
+    token-env-var: MEDIA_TOKEN
+    connect-timeout-seconds: ${MEDIA_CONNECT_TIMEOUT_SECONDS:2}
+    processing-timeout-seconds: ${MEDIA_PROCESSING_TIMEOUT_SECONDS:90}
+    worker-interval-ms: ${MEDIA_WORKER_INTERVAL_MS:1000}
+    worker-lease-seconds: ${MEDIA_WORKER_LEASE_SECONDS:120}
+    max-attempts: ${MEDIA_MAX_ATTEMPTS:3}
+    retry-backoff-seconds: ${MEDIA_RETRY_BACKOFF_SECONDS:10}
+    max-queue: ${MEDIA_MAX_QUEUE:50}
+    max-pending-per-passenger: ${MEDIA_MAX_PENDING_PER_PASSENGER:1}
+    max-per-passenger-per-10-minutes: ${MEDIA_MAX_PER_PASSENGER_PER_10_MINUTES:6}
+    max-download-bytes: ${MEDIA_MAX_DOWNLOAD_BYTES:10000000}
+    max-audio-seconds: ${MEDIA_MAX_AUDIO_SECONDS:60}
+    max-image-dimension: ${MEDIA_MAX_IMAGE_DIMENSION:6000}
+    max-image-pixels: ${MEDIA_MAX_IMAGE_PIXELS:24000000}
+    temp-dir: ${MEDIA_TEMP_DIR:}
+    temp-retention-minutes: ${MEDIA_TEMP_RETENTION_MINUTES:60}
+    job-retention-hours: ${MEDIA_JOB_RETENTION_HOURS:168}
+    cleanup-interval-ms: ${MEDIA_CLEANUP_INTERVAL_MS:600000}

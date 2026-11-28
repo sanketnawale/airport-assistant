@@ -1,0 +1,39 @@
+# Dev uses one PostgreSQL superuser for all three service schemas.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flight-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: flight-service
+          env:
+            - name: DB_USERNAME
+              value: cloudnova
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: passenger-messaging-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: passenger-messaging-service
+          env:
+            - name: DB_USERNAME
+              value: cloudnova
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: staff-admin-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: staff-admin-service
+          env:
+            - name: DB_USERNAME
+              value: cloudnova

@@ -1,0 +1,236 @@
+# Default deny for every pod in the namespace, then explicit allowances only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+---
+# DNS is required by every pod.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# flight-service is internal only: reachable from passenger-messaging-service
+# (subscribe/relay), staff-admin-service (authorised dashboard read) and the
+# monitoring namespace. No public ingress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: flight-service-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: flight-service
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: passenger-messaging-service
+        - podSelector:
+            matchLabels:
+              app: staff-admin-service
+        - namespaceSelector:
+            matchLabels:
+              cloudnova.io/monitoring: "true"
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# flight-service egress: PostgreSQL, passenger-messaging-service (outbox relay)
+# and HTTPS to airport provider endpoints (world minus private ranges = SSRF
+# blast-radius reduction; the connector itself also enforces a host allowlist).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: flight-service-egress
+spec:
+  podSelector:
+    matchLabels:
+      app: flight-service
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - podSelector:
+            matchLabels:
+              app: passenger-messaging-service
+      ports:
+        - protocol: TCP
+          port: 8081
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: passenger-messaging-service-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: passenger-messaging-service
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8081
+    - from:
+        - podSelector:
+            matchLabels:
+              app: flight-service
+      ports:
+        - protocol: TCP
+          port: 8081
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: passenger-messaging-service-egress
+spec:
+  podSelector:
+    matchLabels:
+      app: passenger-messaging-service
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - podSelector:
+            matchLabels:
+              app: flight-service
+      ports:
+        - protocol: TCP
+          port: 8080
+    # External OIDC provider (JWKS fetch) needs HTTPS egress.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: staff-admin-service-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: staff-admin-service
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8082
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: staff-admin-service-egress
+spec:
+  podSelector:
+    matchLabels:
+      app: staff-admin-service
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - podSelector:
+            matchLabels:
+              app: flight-service
+      ports:
+        - protocol: TCP
+          port: 8080
+    # External OIDC provider (discovery/JWKS/token/userinfo) needs HTTPS egress.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+---
+# PostgreSQL (dev overlay) ingress: only the three services may connect.
+# In production the database is external; allow its address in an overlay.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: flight-service
+        - podSelector:
+            matchLabels:
+              app: passenger-messaging-service
+        - podSelector:
+            matchLabels:
+              app: staff-admin-service
+      ports:
+        - protocol: TCP
+          port: 5432

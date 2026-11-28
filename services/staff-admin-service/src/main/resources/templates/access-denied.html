@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Access denied</title>
+    <link rel="stylesheet" th:href="@{/css/staff.css}">
+</head>
+<body class="centered">
+<main class="card auth-card">
+    <p class="eyebrow">Airport Assistant</p>
+    <h1>Access denied</h1>
+    <p class="muted">
+        Your sign-in is valid, but no staff membership grants access to an airport dashboard.
+    </p>
+    <form th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit" class="button">Sign out</button>
+    </form>
+</main>
+</body>
+</html>

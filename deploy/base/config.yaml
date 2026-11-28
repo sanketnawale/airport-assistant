@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flight-config
+data:
+  DB_URL: jdbc:postgresql://postgres:5432/cloudnova
+  DB_USERNAME: flight
+  JWT_AUDIENCE: airport-assistant
+  RELAY_ENDPOINT: http://passenger-messaging-service:8081/internal/flight-events
+  PROVIDER_MOCK_ALPHA_ENABLED: "false"
+  PROVIDER_MOCK_BRAVO_ENABLED: "false"
+  PROVIDER_SCHIPHOL_ENABLED: "false"
+  # Scheduler tuning (see docs/architecture.md)
+  APP_TRACKING_SCHEDULER_MS: "5000"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: passenger-config
+data:
+  DB_URL: jdbc:postgresql://postgres:5432/cloudnova
+  DB_USERNAME: passengers
+  JWT_AUDIENCE: airport-assistant
+  FLIGHT_SERVICE_URL: http://flight-service:8080
+  MEDIA_ENABLED: "false"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: staff-config
+data:
+  DB_URL: jdbc:postgresql://postgres:5432/cloudnova
+  DB_USERNAME: staff
+  JWT_AUDIENCE: airport-assistant
+  FLIGHT_SERVICE_URL: http://flight-service:8080
+  SESSION_COOKIE_SECURE: "true"
+  DASHBOARD_FLIGHT_LIMIT: "25"

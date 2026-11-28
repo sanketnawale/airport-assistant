@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flight-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: flight-service
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: mocksource
+            - name: PROVIDER_MOCK_ALPHA_ENABLED
+              value: "true"
+            - name: PROVIDER_MOCK_BRAVO_ENABLED
+              value: "true"
+            - name: MOCK_ALPHA_URL
+              value: http://localhost:8080/mock/alpha/v1
+            - name: MOCK_BRAVO_URL
+              value: http://localhost:8080/mock/bravo/v1

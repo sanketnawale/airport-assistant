@@ -1,0 +1,118 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: staff-admin-service
+  labels:
+    app: staff-admin-service
+spec:
+  type: ClusterIP
+  selector:
+    app: staff-admin-service
+  ports:
+    - name: http
+      port: 8082
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: staff-admin-service
+  labels:
+    app: staff-admin-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: staff-admin-service
+  template:
+    metadata:
+      labels:
+        app: staff-admin-service
+    spec:
+      serviceAccountName: staff-admin-service
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: staff-admin-service
+          image: cloudnova/staff-admin-service:0.1.0
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: staff-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cloudnova-secrets
+                  key: STAFF_DB_PASSWORD
+            - name: INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cloudnova-secrets
+                  key: INTERNAL_TOKEN
+            - name: JWT_JWK_SET_URI
+              valueFrom:
+                secretKeyRef:
+                  name: cloudnova-secrets
+                  key: JWT_JWK_SET_URI
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: cloudnova-secrets
+                  key: OIDC_CLIENT_SECRET
+                  optional: true
+          ports:
+            - name: http
+              containerPort: 8082
+          resources:
+            requests:
+              cpu: 75m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            initialDelaySeconds: 40
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: staff-admin-service
+automountServiceAccountToken: false

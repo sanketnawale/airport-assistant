@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cloudnova
+resources:
+  - namespace.yaml
+  - config.yaml
+  - flight-service.yaml
+  - passenger-messaging-service.yaml
+  - staff-admin-service.yaml
+  - networkpolicies.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: cloudnova-airport-assistant
+      app.kubernetes.io/managed-by: kustomize
+images:
+  - name: cloudnova/flight-service
+    newTag: 0.1.0
+  - name: cloudnova/passenger-messaging-service
+    newTag: 0.1.0
+  - name: cloudnova/staff-admin-service
+    newTag: 0.1.0

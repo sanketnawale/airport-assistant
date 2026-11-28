@@ -1,0 +1,15 @@
+# Real Schiphol + Telegram profile. Start with scripts/live/*, never with the
+# mocksource profile. Credentials and environment-specific URLs stay in env.
+app:
+  tracking:
+    poll-interval-seconds: 60
+    minimum-poll-interval-seconds: 60
+    batch-size: 2
+  providers:
+    mock-alpha:
+      enabled: false
+    mock-bravo:
+      enabled: false
+    schiphol:
+      enabled: true
+      tenant-id: ${SCHIPHOL_TENANT_ID:ams}

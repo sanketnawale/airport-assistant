@@ -1,0 +1,12 @@
+# Real Schiphol + Telegram profile. The bot token is read from
+# TELEGRAM_BOT_TOKEN by the application; never put it in this file.
+app:
+  telegram:
+    tenant-id: ${TELEGRAM_TENANT_ID:ams}
+    provider-id: ${TELEGRAM_PROVIDER_ID:schiphol}
+    airport-iata: AMS
+    airport-name: Amsterdam Airport Schiphol
+    timezone: Europe/Amsterdam
+    simulated-label: ${TELEGRAM_SIMULATED_LABEL:}
+    poll-timeout-seconds: ${TELEGRAM_POLL_TIMEOUT_SECONDS:25}
+    lease-seconds: ${TELEGRAM_LEASE_SECONDS:90}

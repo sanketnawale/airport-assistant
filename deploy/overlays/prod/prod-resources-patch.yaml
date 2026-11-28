@@ -1,0 +1,56 @@
+# Sizing table for a 2 vCPU / 5.2 GiB node (see docs/deployment.md).
+# Requests total: 2x(350m) + 2x(250m) + 2x(150m) = 1.5 CPU
+# Limits total:  2x(1.5) + 2x(1.0) + 2x(0.75) = 6.5 CPU (burst only)
+# Memory requests total: 2x768 + 2x448 + 2x320 = ~3.0 GiB
+# Memory limits total:   2x1.5Gi + 2x1Gi + 2x640Mi = ~6.1 GiB (burst only;
+# keep sum of requests below node allocatable, limits above it).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flight-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: flight-service
+          resources:
+            requests:
+              cpu: 350m
+              memory: 768Mi
+            limits:
+              cpu: 1500m
+              memory: 1536Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: passenger-messaging-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: passenger-messaging-service
+          resources:
+            requests:
+              cpu: 250m
+              memory: 448Mi
+            limits:
+              cpu: 1000m
+              memory: 1024Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: staff-admin-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: staff-admin-service
+          resources:
+            requests:
+              cpu: 150m
+              memory: 320Mi
+            limits:
+              cpu: 750m
+              memory: 640Mi

@@ -1,0 +1,48 @@
+{
+  "$comment": "mock-bravo: airport 'Bravo' feed. Completely different field names, status vocabulary (Dutch) and UTC epoch timestamps. Same logical flight KL1234 2026-11-16 as mock-alpha, normalising to the same canonical result. Versioned fixture v1 - synthetic data only.",
+  "cursor": null,
+  "movements": [
+    {
+      "ref": "KL-1234-20261116",
+      "carrier": { "iata": "KL", "icao": "KLM" },
+      "num": "1234",
+      "movement": "DEP",
+      "to": { "iata": "BCN", "icao": "LEBL" },
+      "sched_ms": 1794818100000,
+      "est_ms": 1794818460000,
+      "act_ms": null,
+      "st": "GEPLAND",
+      "trm": "1",
+      "pos": "D12",
+      "ckn": "2A",
+      "srcmod": 1794650400
+    },
+    {
+      "ref": "KL-1235-20261116",
+      "carrier": { "iata": "KL", "icao": "KLM" },
+      "num": "1235",
+      "movement": "ARR",
+      "from": { "iata": "BCN", "icao": "LEBL" },
+      "sched_ms": 1794827400000,
+      "est_ms": 1794827640000,
+      "act_ms": null,
+      "gate_ms": 1794828300000,
+      "belt": "4",
+      "st": "ONDERWEG",
+      "trm": "3",
+      "srcmod": 1794650700
+    },
+    {
+      "ref": "U2-4098-20261116",
+      "carrier": { "iata": "U2" },
+      "num": "4098",
+      "movement": "DEP",
+      "to": { "iata": "MAN", "icao": "EGCC" },
+      "sched_ms": 1794809700000,
+      "est_ms": null,
+      "act_ms": null,
+      "st": "GIJSELD",
+      "srcmod": 1794650820
+    }
+  ]
+}
